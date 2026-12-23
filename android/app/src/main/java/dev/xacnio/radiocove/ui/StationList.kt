@@ -522,7 +522,9 @@ fun StationMenu(station: Station, open: Boolean, onDismiss: () -> Unit) {
         ) { onDismiss(); Radio.toggleFavorite(station) }
         MenuItem(t("ctx.edit", "Edit Custom Radio"), R.drawable.ic_pencil) { onDismiss(); Ui.editor = EditorRequest(station) }
         MenuItem(t("ctx.quickImage", "Quick Image"), R.drawable.ic_image) { onDismiss(); Ui.quickImage = station }
-        MenuItem(t("ctx.quickImageFirst", "Quick Image (Auto)"), R.drawable.ic_sparkles) { onDismiss(); QuickImageAuto.run(station) }
+        if (!dev.xacnio.radiocove.BuildConfig.PLAY) {
+            MenuItem(t("ctx.quickImageFirst", "Quick Image (Auto)"), R.drawable.ic_sparkles) { onDismiss(); QuickImageAuto.run(station) }
+        }
         MenuItem(t("mobile.copyUrl", "Copy stream URL"), R.drawable.ic_copy) {
             onDismiss()
             val clipboard = Radio.context.getSystemService(android.content.ClipboardManager::class.java)

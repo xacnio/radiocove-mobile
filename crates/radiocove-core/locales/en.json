@@ -314,6 +314,8 @@
         "buyMeCoffee": "Buy me a coffee",
         "openLink": "Open external link?",
         "openLinkDesc": "This link opens in your browser, outside Radiocove.",
-        "open": "Open"
+        "open": "Open",
+        "imagePickHint": "Long-press an image to use it. Open it first for a sharper copy.",
+        "useImage": "Use Image"
     }
 }

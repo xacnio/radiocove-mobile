@@ -314,6 +314,8 @@
         "buyMeCoffee": "Bana bir kahve ısmarla",
         "openLink": "Harici bağlantı açılsın mı?",
         "openLinkDesc": "Bu bağlantı Radiocove dışında, tarayıcında açılacak.",
-        "open": "Aç"
+        "open": "Aç",
+        "imagePickHint": "Kullanmak için bir görsele uzun bas. Daha net olması için önce görseli aç.",
+        "useImage": "Görseli Kullan"
     }
 }

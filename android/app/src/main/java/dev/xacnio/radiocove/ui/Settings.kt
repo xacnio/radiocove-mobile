@@ -528,7 +528,7 @@ private fun AboutTab() {
         Txt(t("mobile.version", "Version {{version}}", "version" to BuildConfig.VERSION_NAME), size = 12.sp, color = p.subtle)
         Txt(t("mobile.builtWithPassion", "Built with passion"), size = 11.sp, color = p.subtle, align = TextAlign.Center)
     }
-    Section(t("settings.checkForUpdates", "Check for Updates")) {
+    if (!BuildConfig.PLAY) Section(t("settings.checkForUpdates", "Check for Updates")) {
         SwitchRow(
             t("settings.autoUpdate", "Automatic Update"),
             t("settings.autoUpdateDesc", "Check for new updates in the background"),

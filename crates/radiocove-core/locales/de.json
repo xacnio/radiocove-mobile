@@ -314,6 +314,8 @@
         "buyMeCoffee": "Spendiere mir einen Kaffee",
         "openLink": "Externen Link öffnen?",
         "openLinkDesc": "Dieser Link wird außerhalb von Radiocove in deinem Browser geöffnet.",
-        "open": "Öffnen"
+        "open": "Öffnen",
+        "imagePickHint": "Halte ein Bild gedrückt, um es zu verwenden. Öffne es zuerst für eine schärfere Version.",
+        "useImage": "Bild verwenden"
     }
 }

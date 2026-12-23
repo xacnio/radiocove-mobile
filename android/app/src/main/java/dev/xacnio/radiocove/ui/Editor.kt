@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -55,7 +56,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
+import dev.xacnio.radiocove.BuildConfig
 import dev.xacnio.radiocove.R
 import dev.xacnio.radiocove.core.Radio
 import dev.xacnio.radiocove.core.Toasts
@@ -211,6 +214,89 @@ private fun ImageResults(query: String, onClose: () -> Unit, onPick: suspend (St
     }
 }
 
+/** Google Images shown as a page; a long-pressed image becomes [onPick]'s source. */
+@SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
+@Composable
+private fun WebImagePicker(query: String, onClose: () -> Unit, onPick: suspend (String) -> Unit) {
+    val p = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    val height = (LocalConfiguration.current.screenHeightDp * 0.66f).dp
+    var chosen by remember { mutableStateOf<String?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    ModalCard(t("editStation.imageSearchModalTitle", "Find Image"), maxWidth = 560.dp, onClose = onClose) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Txt(t("mobile.imagePickHint", "Long-press an image to use it. Open it first for a sharper copy."), size = 12.sp, color = p.muted, maxLines = 3)
+            Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(8.dp)).background(p.surface)) {
+                AndroidView(
+                    factory = { context ->
+                        WebView(context).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            webViewClient = WebViewClient()
+                            var touch = android.graphics.PointF()
+                            setOnTouchListener { _, event ->
+                                if (event.action == android.view.MotionEvent.ACTION_DOWN) touch = android.graphics.PointF(event.x, event.y)
+                                false
+                            }
+                            setOnLongClickListener {
+                                val hit = hitTestResult
+                                val direct = hit.extra?.takeIf {
+                                    (hit.type == WebView.HitTestResult.IMAGE_TYPE || hit.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) && usable(it)
+                                }
+                                if (direct != null) {
+                                    chosen = direct
+                                } else {
+                                    val density = resources.displayMetrics.density
+                                    evaluateJavascript(imageAt(touch.x / density, touch.y / density)) { result ->
+                                        val source = runCatching { JSONArray("[$result]").getString(0) }.getOrNull()
+                                        if (source != null && usable(source)) chosen = source
+                                    }
+                                }
+                                true
+                            }
+                            loadUrl(uniffi.radiocove_mobile.imageSearchUrl(query))
+                        }
+                    },
+                    onRelease = { it.stopLoading(); it.destroy() },
+                    modifier = Modifier.matchParentSize(),
+                )
+                val source = chosen
+                if (source != null) {
+                    Row(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(p.secondary)
+                            .border(1.dp, p.border).padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AsyncImage(
+                            model = if (source.startsWith("data:")) decodeDataUri(source) else source,
+                            contentDescription = null, contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(p.surface),
+                        )
+                        Spacer(Modifier.weight(1f))
+                        ActionPill(t("common.cancel", "Cancel"), p.muted) { chosen = null }
+                        Spacer(Modifier.width(8.dp))
+                        ActionPill(t("mobile.useImage", "Use Image"), p.accent, solid = true, enabled = !downloading) {
+                            downloading = true
+                            scope.launch { onPick(source); downloading = false; chosen = null }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun usable(source: String) = source.startsWith("https://") || source.startsWith("data:image")
+
+/** The image under a page point (CSS pixels): the element itself, or the one image inside it. */
+private fun imageAt(x: Float, y: Float) =
+    "(function(){var e=document.elementFromPoint($x,$y);while(e&&e.tagName!=='IMG'){var i=e.querySelector&&e.querySelector('img');if(i){e=i;break;}e=e.parentElement;}return e?(e.currentSrc||e.src||''):'';})()"
+
+@Composable
+private fun ImageSearchDialog(query: String, onClose: () -> Unit, onPick: suspend (String) -> Unit) {
+    if (BuildConfig.PLAY) WebImagePicker(query, onClose, onPick) else ImageResults(query, onClose, onPick)
+}
+
 private fun decodeDataUri(uri: String): ByteArray? = runCatching {
     android.util.Base64.decode(uri.substringAfter(","), android.util.Base64.DEFAULT)
 }.getOrNull()
@@ -220,7 +306,7 @@ fun QuickImageDialog() {
     val station = Ui.quickImage
     Overlay(station != null, { Ui.quickImage = null }) {
         if (station != null) {
-            ImageResults(station.name, { Ui.quickImage = null }) { source ->
+            ImageSearchDialog(station.name, { Ui.quickImage = null }) { source ->
                 if (QuickImageAuto.applyImage(station, source)) Ui.quickImage = null
             }
         }
@@ -416,7 +502,7 @@ private fun EditorCard(station: Station?) {
     val query = searching
     Overlay(query != null, { searching = null }) {
         if (query != null) {
-            ImageResults(query, { searching = null }) { source ->
+            ImageSearchDialog(query, { searching = null }) { source ->
                 val result = withContext(Dispatchers.IO) { runCatching { uniffi.radiocove_mobile.downloadImage(source) } }
                 result.onSuccess { favicon = it; searching = null }
                     .onFailure { Toasts.error(t("editStation.downloadError", "Download error: "), it.message.orEmpty()) }

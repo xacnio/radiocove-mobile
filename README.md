@@ -80,7 +80,14 @@ cd android
 ./gradlew :app:assembleRelease
 ```
 
-Gradle builds the Rust core for each ABI, generates the Kotlin bindings and writes one APK per ABI plus a universal APK to `app/build/outputs/apk/release/`. Without a signing key the release APK is signed with the debug key.
+Gradle builds the Rust core for each ABI, generates the Kotlin bindings and writes one APK per ABI plus a universal APK to `app/build/outputs/apk/github/release/`. Without a signing key the release APK is signed with the debug key.
+
+There are two flavors:
+
+| Flavor | Output | Differences |
+| :--- | :--- | :--- |
+| `github` | APKs | In-app updates from GitHub releases, automatic web image search |
+| `play` | AAB (`:app:bundlePlayRelease`) | No self-updater or install permission; web images are picked by hand in Google Images |
 
 ### Releases
 

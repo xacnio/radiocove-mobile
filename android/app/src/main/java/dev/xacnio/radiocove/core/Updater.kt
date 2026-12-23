@@ -45,11 +45,11 @@ object Updater {
 
     fun onLaunch() {
         announceChanges()
-        if (Radio.settings.autoUpdate) check(announce = true)
+        if (!BuildConfig.PLAY && Radio.settings.autoUpdate) check(announce = true)
     }
 
     fun check(announce: Boolean = false) {
-        if (status == UpdateStatus.Checking || progress != null) return
+        if (BuildConfig.PLAY || status == UpdateStatus.Checking || progress != null) return
         status = UpdateStatus.Checking
         Radio.scope.launch {
             val result = runCatching { withContext(Dispatchers.IO) { latest() } }

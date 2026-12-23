@@ -21,6 +21,18 @@ android {
         versionName = rootProject.extra["radiocoveVersionName"] as String
     }
 
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY", "false")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY", "true")
+        }
+    }
+
     splits {
         abi {
             isEnable = true
