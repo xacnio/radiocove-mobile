@@ -1,0 +1,28 @@
+[package]
+name = "radiocove-mobile"
+description = "Radiocove's core for the phone apps, through UniFFI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "radiocove_mobile"
+
+[[bin]]
+# Writes the Kotlin bindings: cargo run -p radiocove-mobile --bin uniffi-bindgen -- generate ...
+name = "uniffi-bindgen"
+path = "src/bindgen.rs"
+
+[dependencies]
+radiocove-core.workspace = true
+serde_json = "1"
+thiserror = "2"
+# "log": core logs reach logcat through android_logger.
+tracing = { version = "0.1", features = ["log"] }
+uniffi = { version = "0.33", features = ["cli"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.15"
+log = "0.4"

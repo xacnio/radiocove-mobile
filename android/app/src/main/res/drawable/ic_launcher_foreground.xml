@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- docs/icon.svg of the desktop app, without its squircle, inside the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="22" android:scaleX="0.140625" android:scaleY="0.140625">
+        <path android:pathData="M346,166L420,70" android:strokeWidth="24" android:strokeLineCap="round" android:strokeColor="#FF10B981" />
+        <path android:pathData="M408,70a12,12 0 1,0 24,0a12,12 0 1,0 -24,0z" android:fillColor="#FF34D399" />
+        <path android:pathData="M122,146h268a56,56 0 0,1 56,56v128a56,56 0 0,1 -56,56h-268a56,56 0 0,1 -56,-56v-128a56,56 0 0,1 56,-56z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="66" android:startY="146" android:endX="446" android:endY="386"
+                    android:startColor="#FF10B981" android:endColor="#FF047857" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M94,266a72,72 0 1,0 144,0a72,72 0 1,0 -144,0z" android:fillColor="#FF0C0C0E" />
+        <path android:pathData="M136,266a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z" android:fillColor="#FF27272A" />
+        <path android:pathData="M320,186h52a24,24 0 0,1 24,24v0a24,24 0 0,1 -24,24h-52a24,24 0 0,1 -24,-24v0a24,24 0 0,1 24,-24z" android:fillColor="#FF0C0C0E" />
+        <path android:pathData="M346,198h0a4,4 0 0,1 4,4v16a4,4 0 0,1 -4,4h0a4,4 0 0,1 -4,-4v-16a4,4 0 0,1 4,-4z" android:fillColor="#FF34D399" />
+        <path android:pathData="M302,296a44,44 0 1,0 88,0a44,44 0 1,0 -88,0z" android:fillColor="#FF0C0C0E" />
+        <path android:pathData="M338,268a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" android:fillColor="#FF34D399" />
+    </group>
+</vector>
